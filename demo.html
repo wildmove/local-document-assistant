@@ -1,0 +1,39 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ruang Dokumen</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f5ef;color:#153d36;font:16px/1.5 Segoe UI,sans-serif;margin:6vh auto;padding:0 5%;max-width:930px}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+small{font-weight:bold;letter-spacing:2px}h1{font:normal clamp(36px,6vw,62px) Georgia;margin:36px 0 12px}
+input,textarea,button{font:inherit;padding:12px 16px;border:1px solid #baccc2;border-radius:9px;background:white;color:inherit}
+textarea{width:100%;resize:vertical;margin:15px 0}button{cursor:pointer}button:hover{border-color:#065c4c}button[type=submit]{background:#125849;color:white}
+article{border-left:4px solid #228975;background:#e5eee6;padding:20px;margin:24px 0;white-space:pre-wrap;overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:8px;border-bottom:1px solid #c5d4c8}
+</style>
+<header><small>AI LOKAL &nbsp; / &nbsp; DOKUMEN</small><input id="key" type="password" autocomplete="off" placeholder="API key sesi" aria-label="API key"></header>
+<h1>Ruang dokumen</h1>
+<p>Telusuri pedoman, definisi indikator, dan memo. Ajukan satu pertanyaan per pencarian. Untuk membandingkan dua tahun, tanyakan tiap tahun secara terpisah.</p>
+<form><textarea id="q" rows="3" placeholder="Ketik satu pertanyaan di sini" minlength="2" maxlength="500" required aria-label="Pertanyaan"></textarea>
+<nav><button type="button" id="show">Lihat indikator</button><button type="submit">Tanya dokumen →</button></nav></form>
+<article aria-live="polite" id="out">Masukkan kunci sesi untuk mulai.</article>
+<script>
+const out=document.querySelector('#out');
+const buttons=document.querySelectorAll('button');
+const number=new Intl.NumberFormat('id-ID',{maximumFractionDigits:2});
+async function run(ask){
+if(out.getAttribute('aria-busy')==='true')return;
+out.setAttribute('aria-busy','true');
+buttons.forEach(b=>b.disabled=true);
+out.textContent='Memproses secara lokal…';
+try{
+let r=await fetch(ask?'/ask':'/indicators',{method:ask?'POST':'GET',headers:{'X-API-Key':document.querySelector('#key').value,'Content-Type':'application/json'},body:ask?JSON.stringify({question:document.querySelector('#q').value}):undefined});
+let data=await r.json();
+if(!r.ok){out.textContent=r.status+' · '+(r.status===401?'Akses ditolak. Periksa kunci sesi.':JSON.stringify(data.detail));return}
+if(ask){out.textContent=data.answer+'\n\n'+(data.sources.join(', ')||'Tanpa sumber')+' · '+data.seconds+' detik';return}
+let table=document.createElement('table');
+for(let row of [['Kode','Nilai dasar','Capaian','Status','Sumber'],...data.map(x=>[x.kode+' '+x.nama,x.nilai_dasar==null?'—':number.format(x.nilai_dasar)+(x.satuan==='persen'?'%':'‰'),x.capaian==null?'—':number.format(x.capaian)+'%',x.status,x.sumber.join(', ')])]){
+let tr=table.insertRow();for(let v of row)tr.insertCell().textContent=v}
+out.replaceChildren(table)
+}catch(e){out.textContent='Tidak dapat menghubungi layanan lokal.'}finally{out.setAttribute('aria-busy','false');buttons.forEach(b=>b.disabled=false)}}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();run(true)};
+document.querySelector('#show').onclick=()=>run(false)
+</script></html>

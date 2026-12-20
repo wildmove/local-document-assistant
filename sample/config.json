@@ -1,0 +1,43 @@
+{
+  "editions": {
+    "2023": "LAMA",
+    "2024": "BARU"
+  },
+  "current": "2024",
+  "include_titles": [
+    "BARU"
+  ],
+  "batch": "library-2024-a",
+  "metrics": {
+    "BK": {
+      "name": "Buku kembali",
+      "sources": [
+        "BARU"
+      ],
+      "target": 80
+    },
+    "SV": {
+      "name": "Survei",
+      "sources": [
+        "BARU"
+      ]
+    }
+  },
+  "questions": [
+    [
+      "Berapa target pengembalian buku?",
+      "BARU",
+      "80%"
+    ],
+    [
+      "Berapa target pengembalian buku 2023?",
+      "LAMA",
+      "70%"
+    ],
+    [
+      "Siapa kepala perpustakaan?",
+      null,
+      "tidak tahu"
+    ]
+  ]
+}

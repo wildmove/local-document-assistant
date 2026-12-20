@@ -1,0 +1,12 @@
+runtime/
+.venv/
+*.zip
+__pycache__/
+.pytest_cache/
+*.log
+.env
+
+private/
+*.pdf
+*.log
+*results.json
